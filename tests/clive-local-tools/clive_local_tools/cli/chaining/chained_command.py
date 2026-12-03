@@ -7,6 +7,7 @@ import test_tools as tt
 from clive_local_tools.cli.command_options import kwargs_to_cli_options
 from clive_local_tools.cli.exceptions import CLITestCommandError
 from clive_local_tools.cli.result_wrapper import CLITestResult
+from clive_local_tools.cli.secret_redaction import redact_private_keys
 
 if TYPE_CHECKING:
     from typer.testing import CliRunner
@@ -29,7 +30,7 @@ class ChainedCommand:
     def fire(self) -> CLITestResult:
         assert self.__was_invoked is False, f"Command '{self.__full_command}' was already invoked."
         self.__was_invoked = True
-        tt.logger.info(f"Executing command {self.__full_command}.")
+        tt.logger.info(redact_private_keys(f"Executing command {self.__full_command}."))
         click_result = self.__runner.invoke(self.__typer, self.__full_command)
         result = CLITestResult(click_result, self.__full_command)
         if click_result.exit_code != 0:
