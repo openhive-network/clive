@@ -29,8 +29,8 @@ Declared in `.aidev/project.yaml` under `verification`, run by `.aidev/run-check
 -   `canary` — `functional`: CI's `testing_clive` selection (everything except `tests/functional/tui`,
     `tests/functional/cli`, the timing tests and `tests/unit/async_hived`)
 -   `baseline` — `unit`, `functional-cli` (`tests/functional/cli`, CI's `testing_cli`)
--   `full` — `unit`, `functional-cli`, `functional`, `tui` (`tests/functional/tui`, CI's `testing_tui`), then
-    `static`: `ruff check`, `ruff format --check`, `mypy` on `clive/ tests/`, and
+-   `full` — `unit`, `functional-cli`, `functional`, `tui` (`tests/functional/tui`, CI's `testing_tui`), then `static`:
+    `ruff check`, `ruff format --check`, `mypy` on `clive/ tests/`, and
     `scripts/check_for_private_key_or_password_logging.bash` (it scans the clive logs test runs leave under `tests/`, so
     it only finds something after a test step ran in the same checkout)
 -   `coverage` — `unit` under `--cov=clive` (`coverage.xml`)
@@ -41,15 +41,15 @@ wall, so `full` declares no `timeout`.
 
 No `static` slot is bound either: AIDEV does not run `static` for a project, so the `static` step runs last in `full`,
 after every test step. That is where its private-key logging scan means something: CI's
-`testing_password_private_key_logging` scans the logs of `testing_clive`, `testing_cli` and `testing_tui`, and in
-`full` the scan reads the logs of `unit`, `functional-cli`, `functional` and `tui` in the same checkout. In `quick`
-it would only see the `unit` logs. The step took 17 s on 2026-12-03 (ruff and ruff format under 1 s each, mypy 16 s,
-the scan under 1 s), so `full` stays far inside its 2100 s wall. To run the static checks alone, run
+`testing_password_private_key_logging` scans the logs of `testing_clive`, `testing_cli` and `testing_tui`, and in `full`
+the scan reads the logs of `unit`, `functional-cli`, `functional` and `tui` in the same checkout. In `quick` it would
+only see the `unit` logs. The step took 17 s on 2026-12-03 (ruff and ruff format under 1 s each, mypy 16 s, the scan
+under 1 s), so `full` stays far inside its 2100 s wall. To run the static checks alone, run
 `.aidev/run-checks.sh <suite> static` (or `ruff`, `ruff-format`, `mypy`, `secrets`) in the test runtime image.
 
-The scan passes whatever it finds: its `--count` argument is ignored, so the occurrence count it compares is the
-matched text, `[[ … -ne 0 ]]` errors, and it prints `Ok`. After the `full` test steps on 2026-12-03 it matched 673
-lines (private keys the CLI tests pass as `--memo` and `--key`) and passed, as it does in CI.
+The scan passes whatever it finds: its `--count` argument is ignored, so the occurrence count it compares is the matched
+text, `[[ … -ne 0 ]]` errors, and it prints `Ok`. After the `full` test steps on 2026-12-03 it matched 673 lines
+(private keys the CLI tests pass as `--memo` and `--key`) and passed, as it does in CI.
 
 `tests/unit/test_imports_times.py` and `tests/unit/test_command_execution_times.py` measure wall time and fail under
 load; CI runs them alone (`testing_clive_times`, one process) and no slot here runs them. `pre-commit` (prettier,
