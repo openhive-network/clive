@@ -4,6 +4,8 @@ from typing import TYPE_CHECKING, TypeAlias, get_args
 
 import test_tools as tt
 
+from clive_local_tools.cli.secret_redaction import redact_private_keys
+
 if TYPE_CHECKING:
     from clive_local_tools.cli.result_wrapper import CLITestResult
 
@@ -11,7 +13,7 @@ if TYPE_CHECKING:
 class CLITestCommandError(AssertionError):
     def __init__(self, result: CLITestResult) -> None:
         message = f"Command failed\n\n{result.info}"
-        tt.logger.error(message)
+        tt.logger.error(redact_private_keys(message))
         super().__init__(message)
         self.result = result
 

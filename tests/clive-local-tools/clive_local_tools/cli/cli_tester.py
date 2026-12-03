@@ -13,6 +13,7 @@ from .chaining.update_authority import (
 from .command_options import extract_params, kwargs_to_cli_options, option_to_string
 from .exceptions import CLITestCommandError
 from .result_wrapper import CLITestResult
+from .secret_redaction import redact_private_keys
 
 if TYPE_CHECKING:
     from decimal import Decimal
@@ -38,7 +39,7 @@ class CLITester:
         return self.__world
 
     def invoke_raw_command(self, command: list[str], password_stdin: str | None = None) -> CLITestResult:
-        tt.logger.info(f"Executing command {command}.")
+        tt.logger.info(redact_private_keys(f"Executing command {command}."))
         click_result = self.__runner.invoke(self.__typer, command, password_stdin)
         result_wrapper = CLITestResult(click_result, command, password_stdin)
         if click_result.exit_code != 0:
