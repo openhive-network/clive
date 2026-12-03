@@ -57,8 +57,8 @@ ENV HOME=/tmp \
     MYPY_CACHE_DIR=/tmp/.mypy_cache \
     RUFF_CACHE_DIR=/tmp/.ruff_cache
 
-# hive testnet image 6509cbed (hive develop 6509cbed3ed7c3e60806ab15028dfd4adcda0bb9)
-COPY --from=registry.gitlab.syncad.com/hive/hive/testnet@sha256:aaa77a3c4d37d06c848501d8d1154f321cd09047e3a8667960f9252a03964c1f \
+# hive testnet image 1.28.10 (hive release 1.28.10, f3969fc55c0a9d8510dd5777f8b7c0667ac9008c)
+COPY --from=registry.gitlab.syncad.com/hive/hive/testnet@sha256:9236e56b293f39511689c8aac4142e90558a4f14d4f64194201bd464efffac55 \
      /home/hived/bin/ /opt/hived/testnet/
 RUN cd /opt/hived/testnet && rm -rf CMakeFiles *.cmake *.h chain_test plugin_test
 COPY --from=faketime /usr/local/lib/faketime/ /usr/local/lib/faketime/

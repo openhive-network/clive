@@ -25,7 +25,7 @@ branches:
 environment:
   kind: "container"
   # Replace with the repo@sha256:… that `.aidev/runtime/build.sh --push` prints.
-  image: "registry.gitlab.syncad.com/hive/clive/aidev-tests@sha256:71e937bb2cf06f1062a114c8c66daf65abd1a8ac578a6e142528f30bd9f78694"
+  image: "registry.gitlab.syncad.com/hive/clive/aidev-tests@sha256:411a3a61b84f475f3522852ed3f8eb92dc7e717a168b117f8b9734659ba9e8e9"
   inputs: ["poetry.lock", "tests/clive-local-tools/poetry.lock"]
 
 issues:

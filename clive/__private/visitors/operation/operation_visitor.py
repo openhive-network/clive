@@ -132,9 +132,6 @@ class OperationVisitor:
     def visit_request_account_recovery_operation(self, operation: schemas.RequestAccountRecoveryOperation) -> None:
         self._default_visit(operation)
 
-    def visit_reset_account_operation(self, operation: schemas.ResetAccountOperation) -> None:
-        self._default_visit(operation)
-
     def visit_set_reset_account_operation(self, operation: schemas.SetResetAccountOperation) -> None:
         self._default_visit(operation)
 

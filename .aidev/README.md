@@ -60,8 +60,10 @@ stylelint, pydoclint, poetry-lock) and the poetry-lock sanity/stability jobs nee
     `/opt/hived/testnet/` and exposed to test-tools as `HIVED_PATH`, `CLI_WALLET_PATH`, `GET_DEV_KEY_PATH`,
     `BLOCK_LOG_UTIL_PATH` (the variables CI's `.testing` sets).
 
-    Pinned at onboarding (2026-10-25): hive `develop` `6509cbed3ed7c3e60806ab15028dfd4adcda0bb9` (tag `6509cbed`,
-    `blockchain_version` 1.29.0), digest `sha256:aaa77a3c4d37d06c848501d8d1154f321cd09047e3a8667960f9252a03964c1f`.
+    Pinned 2026-12-03: hive release `1.28.10` (`f3969fc55c0a9d8510dd5777f8b7c0667ac9008c`, tag `1.28.10`,
+    `blockchain_version` 1.29.0, contained in `develop` `173743b16`), digest
+    `sha256:9236e56b293f39511689c8aac4142e90558a4f14d4f64194201bd464efffac55`. Its `database_api.get_config` returns
+    `HIVE_PROPOSAL_MAX_DAILY_PAY`, so the locked `hiveio-api` must know that field.
 
 The MAINNET beekeeper clive and test-tools run is the binary the `hiveio-beekeepy` wheel ships (`beekeepy/beekeeper`,
 the only place beekeepy looks for it), so `poetry.lock` pins it. CI's `prepare_mainnet_hived_image` / `BEEKEEPER_BINARY`
