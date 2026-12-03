@@ -80,6 +80,7 @@ variables:
 default:
   tags:
     - public-runner-docker
+    - $RUNNER_TRUST
 
 # for jobs whose template sets no image: common-ci-configuration's Python image (PYTHON_VERSION is its global)
 .python_image:
@@ -200,6 +201,7 @@ type_check_with_mypy:
       fi
   tags:
     - public-runner-docker
+    - $RUNNER_TRUST
 
 find_mainnet_hived_image:
   extends: .find_hived_image
@@ -268,6 +270,7 @@ prepare_mainnet_hived_image:
     HIVE_NETWORK_TYPE: mainnet
   tags:
     - public-runner-docker
+    - $RUNNER_TRUST
 
 prepare_testnet_hived_image:
   extends: .prepare_hived_image
@@ -278,6 +281,7 @@ prepare_testnet_hived_image:
     HIVE_NETWORK_TYPE: testnet
   tags:
     - public-runner-docker
+    - $RUNNER_TRUST
 
 # test-tools preloads libfaketime into the nodes it starts with a time control; python-test-tools, which runs
 # the tests, does not carry it, so it is taken from common-ci-configuration's Python image, which builds it
