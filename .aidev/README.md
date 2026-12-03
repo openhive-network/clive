@@ -29,12 +29,15 @@ Declared in `.aidev/project.yaml` under `verification`, run by `.aidev/run-check
 -   `canary` — `functional`: CI's `testing_clive` selection (everything except `tests/functional/tui`,
     `tests/functional/cli`, the timing tests and `tests/unit/async_hived`)
 -   `baseline` — `unit`, `functional-cli` (`tests/functional/cli`, CI's `testing_cli`)
--   `full` — `unit`, `functional-cli`, `functional`
+-   `full` — `unit`, `functional-cli`, `functional`, `tui` (`tests/functional/tui`, CI's `testing_tui`)
 -   `static` — `ruff check`, `ruff format --check`, `mypy` on `clive/ tests/`, and
     `scripts/check_for_private_key_or_password_logging.bash` (it scans the clive logs test runs leave under `tests/`, so
     it only finds something after a test step ran in the same checkout)
 -   `coverage` — `unit` under `--cov=clive` (`coverage.xml`)
--   `system` — `tui`: `tests/functional/tui` (CI's `testing_tui`)
+
+No `system` slot is bound: AIDEV does not run `system` for a project, so `tui` lives in `full`, where every workflow's
+`run_full_tests` runs it. `tui` adds about 80 s (45 tests); `full` takes about 10 minutes, within its default 2100 s
+wall, so `full` declares no `timeout`.
 
 `tests/unit/test_imports_times.py` and `tests/unit/test_command_execution_times.py` measure wall time and fail under
 load; CI runs them alone (`testing_clive_times`, one process) and no slot here runs them. `pre-commit` (prettier,
