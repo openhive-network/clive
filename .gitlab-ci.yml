@@ -111,7 +111,6 @@ default:
     PAGES_MASTER_BRANCH_PATH: "stable/"
     PAGES_TAGS_PATH: "tags/${CI_COMMIT_TAG}"
     PAGES_PROTECTED_BRANCH_PATH: "protected/${CI_COMMIT_REF_SLUG}"
-    PAGES_PREVIEW_BRANCH_PATH: "preview/${CI_COMMIT_REF_SLUG}"
     PAGES_URL: "${CI_PAGES_URL}/${PAGES_CURRENT_CONTENT_PATH}"  # requires PAGES_CURRENT_CONTENT_PATH variable which is set dynamically later
     PAGES_ENV_NAME: "pages/${CI_COMMIT_REF_SLUG}"
     PAGES_BASE_DIR: "${CI_PROJECT_DIR}/public"
@@ -310,6 +309,11 @@ build_docs:
   extends:
     - .build_docs_env
     - .docs_variables
+  rules:
+    # only deploy_docs consumes the site, so build it only on the refs that deploy it
+    - if: '$CI_COMMIT_TAG && $CI_COMMIT_REF_PROTECTED == "true"'
+    - if: '$CI_COMMIT_BRANCH == "master"'
+    - if: '$CI_COMMIT_BRANCH == "develop"'
   script:
     - cd $PYPROJECT_DIR
     - mkdocs build --site-dir $DOCS_BUILD_TARGET_DIR
@@ -507,10 +511,11 @@ deploy_wheel_to_pypi:
     paths: [ public ]
   artifacts:
     paths: [ public ]
-  tags:  # has to be a single runner or cache should be shared between multiple runners
+  # the runner-local gitlab-pages cache must be shared by every deploy; protected refs resolve $RUNNER_TRUST to
+  # `trusted`, which is served by the single trusted builder (hive-builder-8), so every deploy sees the same cache
+  tags:
     - public-runner-docker
-    - data-cache-storage
-    - hive-builder-12
+    - $RUNNER_TRUST
 
 deploy_docs:
   pages: true
@@ -529,16 +534,11 @@ deploy_docs:
       variables:
         PAGES_CURRENT_CONTENT_PATH: $PAGES_MASTER_BRANCH_PATH
       when: on_success
-    # Protected branches
-    - if: '$CI_COMMIT_REF_PROTECTED == "true"'
+    # develop is matched by name: other protected branches (e.g. aidev/integration) must not deploy
+    - if: '$CI_COMMIT_BRANCH == "develop"'
       variables:
         PAGES_CURRENT_CONTENT_PATH: $PAGES_PROTECTED_BRANCH_PATH
       when: on_success
-    # All other branches like feature branches
-    - variables:
-        PAGES_CURRENT_CONTENT_PATH: $PAGES_PREVIEW_BRANCH_PATH
-      when: manual
-      allow_failure: true
   script:
     - echo "Directory used for gitlab pages publishing ${PAGES_ABSOLUTE_CONTENT_PATH}"
     - rm -rf "${PAGES_ABSOLUTE_CONTENT_PATH}"
@@ -550,32 +550,6 @@ deploy_docs:
     name: $PAGES_ENV_NAME
     action: start
     url: $PAGES_URL
-    on_stop: clean_docs_preview
-
-clean_docs_preview:
-  extends: .docs_deployment_base
-  needs: []
-  rules:
-    # Protected tags
-    - if: '$CI_COMMIT_TAG && $CI_COMMIT_REF_PROTECTED == "true"'
-      when: never
-    # Master branch
-    - if: '$CI_COMMIT_BRANCH == "master"'
-      when: never
-    # Protected branches
-    - if: '$CI_COMMIT_REF_PROTECTED == "true"'
-      when: never
-    # All other branches like feature branches
-    - variables:
-        PAGES_CURRENT_CONTENT_PATH: $PAGES_PREVIEW_BRANCH_PATH
-      when: manual
-  script:
-    - echo "Removing ${PAGES_ABSOLUTE_CONTENT_PATH}"
-    - rm -rf "${PAGES_ABSOLUTE_CONTENT_PATH}"
-  environment:
-    name: $PAGES_ENV_NAME
-    action: stop
-  allow_failure: true
 
 #<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<| DEPLOY |<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
