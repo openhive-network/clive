@@ -515,12 +515,7 @@ deploy_wheel_to_pypi:
   # `trusted`, which is served by the single trusted builder (hive-builder-8), so every deploy sees the same cache
   tags:
     - public-runner-docker
-<<<<<<< HEAD
     - $RUNNER_TRUST
-=======
-    - data-cache-storage
-    - hive-builder-12
->>>>>>> origin/develop
 
 deploy_docs:
   pages: true
