@@ -45,8 +45,12 @@ issues:
 # functional-cli = tests/functional/cli; functional = CI's testing_clive set;
 # tui = tests/functional/tui (in full: AIDEV runs no system slot for a project,
 # so no system slot is bound); static = ruff, ruff format, mypy and the
-# private-key logging scan; coverage = unit under --cov=clive. The load-sensitive
-# timing tests (test_imports_times, test_command_execution_times) are in no slot.
+# private-key logging scan (in full, after every test step: AIDEV runs no static
+# slot for a project, and the scan only reads the clive logs the test steps leave,
+# as CI's testing_password_private_key_logging needs testing_clive, testing_cli and
+# testing_tui; about 20 s, so no static slot is bound); coverage = unit under
+# --cov=clive. The load-sensitive timing tests (test_imports_times,
+# test_command_execution_times) are in no slot.
 verification:
   quick:
     adapter: command
@@ -62,12 +66,8 @@ verification:
     artifacts: ["test-results/baseline/"]
   full:
     adapter: command
-    args: [".aidev/run-checks.sh", "full", "unit", "functional-cli", "functional", "tui"]
+    args: [".aidev/run-checks.sh", "full", "unit", "functional-cli", "functional", "tui", "static"]
     artifacts: ["test-results/full/"]
-  static:
-    adapter: command
-    args: [".aidev/run-checks.sh", "static", "static"]
-    artifacts: ["test-results/static/"]
   coverage:
     adapter: command
     args: [".aidev/run-checks.sh", "coverage", "coverage"]
