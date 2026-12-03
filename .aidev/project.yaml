@@ -43,7 +43,8 @@ issues:
 #
 # Steps (.aidev/run-checks.sh, see .aidev/README.md): unit = tests/unit;
 # functional-cli = tests/functional/cli; functional = CI's testing_clive set;
-# tui = tests/functional/tui; static = ruff, ruff format, mypy and the
+# tui = tests/functional/tui (in full: AIDEV runs no system slot for a project,
+# so no system slot is bound); static = ruff, ruff format, mypy and the
 # private-key logging scan; coverage = unit under --cov=clive. The load-sensitive
 # timing tests (test_imports_times, test_command_execution_times) are in no slot.
 verification:
@@ -61,7 +62,7 @@ verification:
     artifacts: ["test-results/baseline/"]
   full:
     adapter: command
-    args: [".aidev/run-checks.sh", "full", "unit", "functional-cli", "functional"]
+    args: [".aidev/run-checks.sh", "full", "unit", "functional-cli", "functional", "tui"]
     artifacts: ["test-results/full/"]
   static:
     adapter: command
@@ -71,10 +72,6 @@ verification:
     adapter: command
     args: [".aidev/run-checks.sh", "coverage", "coverage"]
     artifacts: ["test-results/coverage/"]
-  system:
-    adapter: command
-    args: [".aidev/run-checks.sh", "system", "tui"]
-    artifacts: ["test-results/system/"]
 
 # Capability grants for target-side code. Empty until this project needs one.
 capabilities: []
